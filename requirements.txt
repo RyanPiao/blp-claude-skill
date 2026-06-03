@@ -1,0 +1,32 @@
+# Core dependency — the BLP demand estimation engine.
+# pyblp pulls in numpy, scipy, sympy, patsy, and pyhdfe automatically.
+pyblp>=1.1
+
+# Data handling for the example workflows (read_csv, DataFrame manipulation).
+pandas>=1.3
+
+# patsy (a pyblp dependency) imports `packaging` at runtime, but in some minimal
+# environments it is not pulled in automatically. Pin it so imports never fail.
+packaging
+
+# Optional: figures and notebooks for exploring results. Uncomment if wanted.
+# matplotlib>=3.5
+# jupyter
+
+# ---------------------------------------------------------------------------
+# Compatibility note
+# ---------------------------------------------------------------------------
+# pyblp targets the scientific-Python stack and is most reliable on
+# Python 3.9–3.12. If `pip install pyblp` fails or estimation errors out on a
+# very new interpreter (e.g. Python 3.13/3.14) or with numpy 2.x, create an
+# isolated environment on a supported Python:
+#
+#     uv venv --python 3.12 .venv && source .venv/bin/activate
+#     uv pip install -r requirements.txt
+#
+# or with plain venv:
+#
+#     python3.12 -m venv .venv && source .venv/bin/activate
+#     pip install -r requirements.txt
+#
+# See references/troubleshooting.md for details.

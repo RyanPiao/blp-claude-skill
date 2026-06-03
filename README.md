@@ -1,0 +1,204 @@
+# BLP Demand Estimation — a Claude Skill for `pyblp`
+
+Estimate **demand for differentiated products** (BLP / random-coefficients logit) by
+just describing what you want, in plain language, to Claude. This is a
+[Claude Skill](https://docs.claude.com/en/docs/claude-code/skills) that wraps
+[`pyblp`](https://github.com/jeffgortmaker/pyblp) — Jeff Gortmaker's reference
+implementation of Berry–Levinsohn–Pakes demand estimation — and turns it into a
+guided, natural-language research workflow.
+
+Say things like *"estimate a random-coefficients demand model on the cereal data and
+give me the price elasticities"* or *"simulate a merger between the two largest
+automakers and report the price and welfare effects,"* and the skill walks Claude
+through environment setup, data validation, model formulation, GMM estimation, and
+post-estimation — using correct, tested `pyblp` code.
+
+> Built for empirical IO economists, grad students, and anyone doing applied demand
+> estimation who would rather think about economics than memorize the pyblp API.
+
+---
+
+## What it can do
+
+- **Models:** plain logit, nested logit, random-coefficients logit (the "BLP model"),
+  and joint demand **+ supply** estimation.
+- **Post-estimation:** own/cross-price elasticities, diversion ratios, marginal costs,
+  markups (Lerner index), consumer surplus.
+- **Counterfactuals:** merger simulation and other ownership/cost counterfactuals.
+- **Efficiency & inference:** optimal instruments, bootstrap standard errors.
+- **Your data or the demo data:** ships with `pyblp`'s two classic datasets (Nevo fake
+  cereal; Berry–Levinsohn–Pakes automobiles) as ready-to-run examples and templates,
+  plus a validator that tells you whether your own dataset is BLP-ready.
+
+All example code in this repo is **verified against `pyblp` 1.2.0** (Python 3.12,
+numpy 2.4, pandas 3.0). For instance, the cereal random-coefficients example
+reproduces the published mean own-price elasticity of ≈ **−3.6**, and the automobile
+merger example raises prices ≈ **+6.9%** and lowers consumer surplus — the expected
+directions.
+
+---
+
+## Installation
+
+### 1. Install the skill
+
+Clone this repo into your Claude skills directory so Claude Code can find it:
+
+```bash
+git clone https://github.com/RyanPiao/blp-claude-skill.git \
+  ~/.claude/skills/blp-claude-skill
+```
+
+(For a single project instead of globally, clone into `<your-project>/.claude/skills/`.)
+Claude will now consult the skill automatically whenever you ask about demand
+estimation, BLP, elasticities, mergers, and the like.
+
+### 2. Set up the pyblp environment
+
+`pyblp` is most reliable on **Python 3.9–3.12**. The easiest path uses
+[`uv`](https://github.com/astral-sh/uv) (it can auto-download a compatible Python):
+
+```bash
+cd ~/.claude/skills/blp-claude-skill
+uv venv --python 3.12 .venv
+uv pip install -r requirements.txt
+source .venv/bin/activate
+```
+
+Plain `venv` works too:
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Verify everything:
+
+```bash
+python scripts/setup_check.py
+# -> prints versions, finds the demo data, runs a logit smoke test (price coef ~ -30)
+```
+
+---
+
+## Usage
+
+### With Claude (the point of the skill)
+
+Just ask. Examples of prompts that trigger the skill:
+
+- *"Estimate a random coefficients logit demand model on the pyblp cereal demo data and report the mean own-price elasticity."*
+- *"I have product-level data in `data/products.csv` with market_ids, shares, prices, and a few characteristics. Help me set up and estimate a BLP demand model and recover markups."*
+- *"Check whether my dataset is ready for BLP estimation."*
+- *"Using the BLP automobile data, simulate a merger between the two largest firms and tell me the effect on prices and consumer surplus."*
+- *"Run a nested logit on my data with two segments and report rho."*
+
+Claude will set up the environment if needed, validate the data, choose and specify
+the model, run the estimation, and explain the results.
+
+### Run the examples directly
+
+Each example is a self-contained, commented script (great as a template to adapt):
+
+```bash
+python examples/example_logit.py        # plain + nested logit on the cereal data
+python examples/example_rc_logit.py     # random coefficients + demographics (Nevo), with elasticities
+python examples/example_blp_supply.py   # demand + supply on automobiles, then a merger simulation
+```
+
+### Validate your own data
+
+```bash
+python scripts/inspect_data.py path/to/products.csv path/to/agents.csv
+```
+
+It checks the required columns, the shares/outside-good rule, instrument naming, and
+the agent integration setup, then prints a readiness report.
+
+---
+
+## What's in the repo
+
+```
+blp-claude-skill/
+├── SKILL.md                  # the skill: how Claude drives the whole workflow
+├── README.md                 # this file
+├── requirements.txt          # pyblp + pandas (+ packaging)
+├── references/               # detailed docs Claude reads as needed
+│   ├── workflow.md           #   full pipeline, complete code per model
+│   ├── api-cheatsheet.md     #   pyblp class/method signatures
+│   ├── data-requirements.md  #   required columns, instrument naming, the shares rule
+│   ├── post-estimation.md    #   elasticities, markups, mergers, welfare, bootstrap
+│   ├── datasets.md           #   the Nevo & BLP demo datasets, column by column
+│   └── troubleshooting.md    #   install/version/convergence fixes
+├── scripts/
+│   ├── setup_check.py        # verify the environment + locate demo data
+│   └── inspect_data.py       # validate a dataset for BLP-readiness
+└── examples/
+    ├── example_logit.py      # logit & nested logit
+    ├── example_rc_logit.py   # random coefficients (the BLP model)
+    └── example_blp_supply.py # demand + supply + merger simulation
+```
+
+---
+
+## The demo datasets (bundled with pyblp)
+
+| Dataset | Markets | What it illustrates |
+|---|---|---|
+| **Nevo fake cereal** | 94 (city × quarter) | Random coefficients with demographic interactions |
+| **BLP automobiles** | 20 (years 1971–1990) | Demand **and supply**, markups, merger simulation |
+
+No downloads needed — they're shipped inside `pyblp` and loaded by path
+(`pyblp.data.NEVO_PRODUCTS_LOCATION`, etc.). See [`references/datasets.md`](references/datasets.md).
+
+---
+
+## A taste of the output
+
+`python examples/example_blp_supply.py` (abridged):
+
+```
+mean own-price elasticity: -2.5874
+mean marginal cost: 6.2341
+mean markup (Lerner index): 0.4563
+
+MERGER SIMULATION
+merging the two largest firms: 16 -> 19
+mean price change: +6.89%
+mean consumer surplus: 3.1031 -> 3.0587 (delta -0.0444)
+```
+
+---
+
+## Requirements
+
+- Python 3.9–3.12 (3.12 recommended)
+- `pyblp` ≥ 1.1, `pandas`, `numpy`, `scipy`, `sympy`, `patsy`, `pyhdfe`, `packaging`
+  (all installed via `requirements.txt`)
+- [Claude Code](https://docs.claude.com/en/docs/claude-code) to use it as a skill
+  (the scripts also run standalone with plain Python)
+
+## Troubleshooting
+
+See [`references/troubleshooting.md`](references/troubleshooting.md) for the common
+issues: install failures on very new Python versions, the `packaging`/`patsy` import
+quirk, the numpy-2 scalar-extraction gotcha, the shares/outside-good rule, and
+convergence tips.
+
+## Credits & license
+
+This skill is an independent wrapper; it does **not** redistribute pyblp's source code
+(it's installed via pip). All credit for the estimator goes to the `pyblp` author and
+the underlying research.
+
+- `pyblp` — Jeff Gortmaker — https://github.com/jeffgortmaker/pyblp · https://pyblp.readthedocs.io
+- Method — Berry, Levinsohn & Pakes (1995); practitioner's guide — Nevo (2000)
+- Automobile data extraction — Andrews, Gentzkow & Shapiro (2017)
+
+Released under the [MIT License](LICENSE). `pyblp` and the demo datasets are
+distributed under their own licenses.
+
+---
+
+If this is useful, please ⭐ the repo and open an issue or PR with improvements.
