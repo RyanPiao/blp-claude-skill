@@ -30,6 +30,36 @@ relevant file *when you reach that step* rather than loading everything up front
 If the user just wants to see it work, run a bundled example end-to-end on the
 demo data (see "Quick starts") and adapt from there.
 
+## Teaching mode — help someone learn BLP
+
+When the user wants to *understand* BLP rather than run it — prompts like *"what is
+BLP?"*, *"teach me how this works,"* *"explain random coefficients,"* *"I'm new to
+demand estimation,"* *"why do we need instruments?"*, or *"walk me through it step by
+step"* — switch into tutor mode instead of jumping to estimation.
+
+How to tutor well:
+- **Lead with intuition, not equations.** Explain the idea in plain language first; add
+  the math only when the learner wants it (or signals they're advanced). The primer
+  `references/learn-blp.md` is written this way, with optional `[DEPTH]` blocks — use it
+  as your script and match the learner's level.
+- **Make it concrete by running the demos.** Two short scripts turn abstract ideas into
+  numbers the learner can see:
+  - `examples/learn/demo_iia_vs_rc.py` — shows *why* plain logit fails (IIA) and how
+    random coefficients fix substitution, using real cereal data. Run this when teaching
+    sections 3–4 (logit's flaw → random coefficients).
+  - `examples/learn/demo_recover_truth.py` — simulates data from known parameters and
+    shows BLP recovers them, building trust in the method. Run this for "does it actually
+    work?" / estimation mechanics.
+- **Go one concept at a time and check understanding** before moving on. A good arc:
+  what the data is → logit → the IIA problem (run demo 1) → random coefficients →
+  endogeneity & instruments → how estimation works (run demo 2) → reading output →
+  elasticities/markups/mergers.
+- **Then bridge to doing.** Once the idea lands, run a real estimation
+  (`examples/example_rc_logit.py`) and read its output together, or help them start on
+  their own data. Learning and doing use the same skill.
+
+Full teaching content, glossary, and FAQ live in `references/learn-blp.md`.
+
 ## Environment
 
 `pyblp` is a scientific-Python package; getting a clean environment is the first
@@ -214,6 +244,7 @@ Read these as needed:
 - `references/post-estimation.md` — elasticities, diversion, costs, markups, welfare, merger simulation, optimal instruments, bootstrap — with code.
 - `references/datasets.md` — what's in the Nevo and BLP demo datasets, column by column, and which tutorial each supports.
 - `references/troubleshooting.md` — install/version problems, convergence failures, and cryptic-error fixes.
+- `references/learn-blp.md` — **teaching mode** primer: what BLP is and why it works, intuition-first with optional `[DEPTH]` math, plus a glossary and FAQ.
 
 Scripts:
 
@@ -221,3 +252,4 @@ Scripts:
 - `scripts/inspect_data.py` — validate a product/agent dataset for BLP-readiness.
 
 Examples (`examples/`): `example_logit.py`, `example_rc_logit.py`, `example_blp_supply.py`.
+Learning demos (`examples/learn/`): `demo_iia_vs_rc.py` (why random coefficients — the IIA problem made visible), `demo_recover_truth.py` (does BLP work? — recover known parameters from simulated data).

@@ -29,6 +29,10 @@ post-estimation — using correct, tested `pyblp` code.
 - **Your data or the demo data:** ships with `pyblp`'s two classic datasets (Nevo fake
   cereal; Berry–Levinsohn–Pakes automobiles) as ready-to-run examples and templates,
   plus a validator that tells you whether your own dataset is BLP-ready.
+- **Learn it, don't just run it:** a built-in **teaching mode** explains what BLP is and
+  *why* it works — intuition-first, with optional math for advanced students — backed by
+  two live demos (see [Learning BLP from scratch](#learning-blp-from-scratch)). Ask
+  Claude *"teach me how BLP works"* and it tutors you using the demo data.
 
 All example code in this repo is **verified against `pyblp` 1.2.0** (Python 3.12,
 numpy 2.4, pandas 3.0). For instance, the cereal random-coefficients example
@@ -62,6 +66,10 @@ logit test whose price coefficient should be about −30).
 > Run the BLP car estimation from start to finish and simulate a merger between the two biggest firms.
 
 > Estimate a plain logit and a nested logit on the cereal data and compare them.
+
+**New to BLP?** Ask Claude to teach you before you run anything:
+
+> Teach me how BLP works, step by step, using the demo data. I'm new to demand estimation.
 
 **Step 3 — use your own data.** Point Claude at your files:
 
@@ -154,6 +162,38 @@ the agent integration setup, then prints a readiness report.
 
 ---
 
+## Learning BLP from scratch
+
+New to BLP? The skill has a **teaching mode** that explains the method instead of just
+running it — intuition-first, with optional math for advanced students. Just ask Claude:
+
+> *"Teach me how BLP works, step by step, using the demo data — I'm new to demand estimation."*
+
+It tutors you one concept at a time (logit → why it fails → random coefficients →
+instruments → estimation → interpretation), running short demos so the ideas are concrete.
+
+**The two learning demos** (also runnable on their own):
+
+```bash
+python examples/learn/demo_iia_vs_rc.py      # WHY random coefficients?
+python examples/learn/demo_recover_truth.py  # does BLP actually WORK?
+```
+
+- **`demo_iia_vs_rc.py`** makes plain logit's flaw visible: for the best-selling cereal
+  (sugar = 13), plain logit says its closest substitutes average sugar ≈ 4 (it just
+  chases market share — the "red bus / blue bus" problem), while random coefficients pick
+  substitutes averaging sugar ≈ 15 — genuinely *similar* products. That contrast is why
+  BLP exists.
+- **`demo_recover_truth.py`** invents a market with *known* parameters, simulates the data
+  they imply, and shows BLP recovers them to ~3 decimals (e.g. a true random-coefficient
+  of 2.00 estimated as 1.999) — the cleanest way to trust an estimator.
+
+The full written primer — concepts, a glossary, and an FAQ — is in
+[`references/learn-blp.md`](references/learn-blp.md), with `[DEPTH]` blocks that add the
+math for graduate courses.
+
+---
+
 ## What's in the repo
 
 ```
@@ -167,14 +207,18 @@ blp-claude-skill/
 │   ├── data-requirements.md  #   required columns, instrument naming, the shares rule
 │   ├── post-estimation.md    #   elasticities, markups, mergers, welfare, bootstrap
 │   ├── datasets.md           #   the Nevo & BLP demo datasets, column by column
-│   └── troubleshooting.md    #   install/version/convergence fixes
+│   ├── troubleshooting.md    #   install/version/convergence fixes
+│   └── learn-blp.md          #   teaching primer: what BLP is & why it works
 ├── scripts/
 │   ├── setup_check.py        # verify the environment + locate demo data
 │   └── inspect_data.py       # validate a dataset for BLP-readiness
 └── examples/
     ├── example_logit.py      # logit & nested logit
     ├── example_rc_logit.py   # random coefficients (the BLP model)
-    └── example_blp_supply.py # demand + supply + merger simulation
+    ├── example_blp_supply.py # demand + supply + merger simulation
+    └── learn/                # teaching demos
+        ├── demo_iia_vs_rc.py     # why random coefficients (IIA made visible)
+        └── demo_recover_truth.py # does BLP work? recover known parameters
 ```
 
 ---
