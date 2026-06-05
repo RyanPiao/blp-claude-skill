@@ -38,6 +38,43 @@ directions.
 
 ---
 
+## 🎓 Quick start for students — just talk to Claude
+
+You don't need to know Python or the `pyblp` API. Once the skill is installed, you
+**describe what you want in plain English** and Claude Code writes the code, runs it,
+and explains the results.
+
+**Before you start:** install [Claude Code](https://docs.claude.com/en/docs/claude-code)
+and open it in a terminal (or your editor). When Claude proposes running a command,
+approve it — that's how it does the work for you.
+
+**Step 1 — set it up (once per computer).** Paste this to Claude Code:
+
+> Clone https://github.com/RyanPiao/blp-claude-skill into my Claude skills folder, set up its Python 3.12 environment, and run the setup check.
+
+Claude clones the repo, builds the Python environment, and confirms it works (a quick
+logit test whose price coefficient should be about −30).
+
+**Step 2 — run an example.** Just ask, for example:
+
+> Run the random-coefficients cereal example and explain the price elasticities like I'm new to BLP.
+
+> Run the BLP car estimation from start to finish and simulate a merger between the two biggest firms.
+
+> Estimate a plain logit and a nested logit on the cereal data and compare them.
+
+**Step 3 — use your own data.** Point Claude at your files:
+
+> I have product data at ~/Downloads/products.csv and consumer data at ~/Downloads/agents.csv. Check whether it's ready for BLP, then estimate a random-coefficients demand model and report the markups.
+
+Claude validates your columns first, tells you if anything is missing, then runs the
+estimation and walks you through the output.
+
+**That's it** — after the one-time setup, everything is just conversation. No commands
+to memorize. If you *prefer* the terminal, the manual steps are below.
+
+---
+
 ## Installation
 
 ### 1. Install the skill
